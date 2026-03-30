@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CIPHER - Password Security Terminal</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">Jelszó Biztonsági Elemző</h1>
+                <p class="subtitle">Oktatóeszköz a jelszó erősségének felmérésére</p>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-btn active" data-tab="analyzer">Elemzés</button>
+            <button class="nav-btn" data-tab="login">Szimulált Belépés</button>
+            <button class="nav-btn" data-tab="generator">Generátor</button>
+            <button class="nav-btn" data-tab="tips">Tippek</button>
+            <button class="nav-btn" data-tab="common">Gyakori jelszavak</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Analyzer Tab -->
+            <section id="analyzer" class="tab-content active">
+                <div class="card">
+                    <h2>Jelszó Elemzés</h2>
+
+                    <!-- Password Input -->
+                    <div class="input-group">
+                        <label for="password-input">Jelszó:</label>
+                        <input type="password" id="password-input" placeholder="Írd be a jelszót..." class="input-field">
+                        <button id="toggle-password" class="btn btn-icon">👁</button>
+                    </div>
+
+                    <!-- Analysis Results -->
+                    <div id="analysis-results" class="analysis-results hidden">
+                        <!-- Score Bar -->
+                        <div class="score-section">
+                            <div class="score-header">
+                                <span>Jelszó Erőssége</span>
+                                <span id="score-value">0/100</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div id="progress-fill" class="progress-fill" style="width: 0%; background-color: #FF4444;"></div>
+                            </div>
+                            <div class="strength-label">
+                                <span id="strength-text">GYENGE</span>
+                                <span id="strength-color" class="strength-badge" style="background-color: #FF4444;">GYENGE</span>
+                            </div>
+                        </div>
+
+                        <!-- Details -->
+                        <div class="details-section">
+                            <h3>Elemzés részletei</h3>
+                            <div class="details-grid">
+                                <div class="detail-item">
+                                    <span class="detail-label">Hosszúság</span>
+                                    <span id="detail-length" class="detail-value">0</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Nagybetűk</span>
+                                    <span id="detail-uppercase" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Kisbetűk</span>
+                                    <span id="detail-lowercase" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Számok</span>
+                                    <span id="detail-digits" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Speciális karakterek</span>
+                                    <span id="detail-special" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Szótárban szereplő</span>
+                                    <span id="detail-common" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Ismétlődő karakterek</span>
+                                    <span id="detail-repeating" class="detail-value">nem tartalmaz</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-label">Szekvenciális karakterek</span>
+                                    <span id="detail-sequential" class="detail-value">nem tartalmaz</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Brute Force Simulator (estimation) -->
+                        <div class="brute-force-section">
+                            <h3>Brute Force Szimulátor (becslés)</h3>
+                            <div class="brute-force-info">
+                                <div class="info-item">
+                                    <span class="info-label">Összes lehetséges kombináció:</span>
+                                    <span id="bf-total" class="info-value">0</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Átlagos próbálkozások:</span>
+                                    <span id="bf-attempts" class="info-value">0</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Szükséges idő:</span>
+                                    <span id="bf-time" class="info-value">0 másodperc</span>
+                                </div>
+                            </div>
+
+                            <!-- Brute Force Animation -->
+                            <div id="brute-force-animation" class="brute-force-animation hidden">
+                                <button id="bf-start" class="btn btn-primary">Szimuláció indítása</button>
+                                <button id="bf-pause" class="btn btn-secondary hidden">Szünet</button>
+                                <button id="bf-reset" class="btn btn-secondary hidden">Visszaállítás</button>
+
+                                <div class="bf-progress">
+                                    <div class="bf-progress-bar">
+                                        <div id="bf-progress-fill" class="bf-progress-fill"></div>
+                                    </div>
+                                    <div class="bf-stats">
+                                        <span id="bf-percentage">0%</span>
+                                        <span id="bf-attempts-current">0 / 0</span>
+                                        <span id="bf-speed">0 próbálkozás/sec</span>
+                                        <span id="bf-eta">ETA: --</span>
+                                    </div>
+                                </div>
+
+                                <div class="bf-attempts-list">
+                                    <h4>Próbálkozások listája:</h4>
+                                    <div id="bf-attempts-display" class="attempts-display"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Login Simulation Tab -->
+            <section id="login" class="tab-content">
+                <div class="card">
+                    <h2>Szimulált Belépés</h2>
+                    <p class="hint">Demo felhasználó: <strong>demo</strong>. Jelszó hossza: <span id="login-pass-length">3</span> (tipp: <span id="login-charset-hint">kisbetűk + számok</span>).</p>
+
+                    <div class="input-group">
+                        <label for="login-username">Felhasználónév:</label>
+                        <input type="text" id="login-username" placeholder="demo" class="input-field">
+                    </div>
+                    <div class="input-group">
+                        <label for="login-password">Jelszó:</label>
+                        <input type="password" id="login-password" placeholder="Jelszó" class="input-field">
+                    </div>
+                    <button id="login-submit" class="btn btn-primary">Belépés</button>
+                    <p id="login-message" class="message"></p>
+
+                    <div id="login-captcha-section" class="captcha-section">
+                        <h3>CAPTCHA (védelem)</h3>
+                        <div id="login-captcha-container" class="captcha-container">
+                            <div class="g-recaptcha"
+                                 data-sitekey="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI"
+                                 data-callback="recaptchaCallback"
+                                 data-expired-callback="recaptchaExpiredCallback"
+                                 data-error-callback="recaptchaErrorCallback"></div>
+                            <p id="captcha-message" class="message"></p>
+                        </div>
+                    </div>
+
+                    <div class="card-separator"></div>
+
+                    <h3>Brute Force Támadás (szimuláció)</h3>
+                    <div class="bf-config">
+                        <div class="input-group">
+                            <label for="bf-charset">Karakterkészlet:</label>
+                            <input type="text" id="bf-charset" value="abcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label for="bf-max-length">Max hossz:</label>
+                            <input type="number" id="bf-max-length" value="4" min="1" max="6" class="input-field">
+                        </div>
+                        <div class="input-group">
+                            <label for="bf-speed-input">Próbálkozás/sec:</label>
+                            <input type="number" id="bf-speed-input" value="10" min="1" max="100" class="input-field">
+                        </div>
+                    </div>
+
+                    <div class="bf-controls">
+                        <button id="bf-login-start" class="btn btn-primary">Brute Force Indítása</button>
+                        <button id="bf-login-stop" class="btn btn-secondary hidden">Leállítás</button>
+                        <button id="bf-login-reset" class="btn btn-secondary">Visszaállítás</button>
+                    </div>
+
+                    <div class="bf-status">
+                        <div><strong>Állapot:</strong> <span id="bf-login-status">Várakozik</span></div>
+                        <div><strong>Próbálkozások:</strong> <span id="bf-login-attempts">0</span></div>
+                        <div><strong>Utolsó próbálkozás:</strong> <span id="bf-login-last">-</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Generátor Tab -->
+            <section id="generator" class="tab-content">
+                <div class="card">
+                    <h2>Jelszó Generátor</h2>
+                    <p>Hozz létre biztonságos jelszavakat</p>
+
+                    <div class="generator-options">
+                        <div class="option-group">
+                            <label>
+                                <input type="checkbox" id="gen-lowercase" checked> Kisbetűk (a-z)
+                            </label>
+                            <label>
+                                <input type="checkbox" id="gen-uppercase" checked> Nagybetűk (A-Z)
+                            </label>
+                            <label>
+                                <input type="checkbox" id="gen-digits" checked> Számok (0-9)
+                            </label>
+                            <label>
+                                <input type="checkbox" id="gen-special" checked> Speciális karakterek
+                            </label>
+                        </div>
+
+                        <div class="length-group">
+                            <label for="gen-length">Jelszó hossza:</label>
+                            <input type="range" id="gen-length" min="8" max="32" value="16" class="slider">
+                            <span id="length-display">16</span>
+                        </div>
+
+                        <button id="gen-generate" class="btn btn-primary">Jelszó Generálása</button>
+                    </div>
+
+                    <div id="generated-password" class="generated-password hidden">
+                        <div class="password-display">
+                            <input type="text" id="gen-password-output" readonly class="input-field">
+                            <button id="gen-copy" class="btn btn-secondary">Másolás</button>
+                        </div>
+                        <p id="gen-message" class="message"></p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tips Tab -->
+            <section id="tips" class="tab-content">
+                <div class="card">
+                    <h2>Biztonsági Tippek</h2>
+                    <div id="tips-container" class="tips-container"></div>
+                </div>
+            </section>
+
+            <!-- Common Passwords Tab -->
+            <section id="common" class="tab-content">
+                <div class="card">
+                    <h2>Leggyakoribb Feltört Jelszavak</h2>
+                    <p>Ezeket a jelszavakat kerüld el!</p>
+                    <div id="common-passwords-container" class="passwords-grid"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Jelszó Biztonsági Oktatóeszköz | OWASP & NIST irányelvek alapján</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
